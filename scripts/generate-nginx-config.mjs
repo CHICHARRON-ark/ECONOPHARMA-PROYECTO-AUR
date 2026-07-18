@@ -11,6 +11,9 @@ const nginxPath = wwwRoot.replace(/\\/g, '/');
 mkdirSync(confDir, { recursive: true });
 mkdirSync(join(nginxRoot, 'logs'), { recursive: true });
 
+const csp =
+  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com; worker-src 'self' blob:; manifest-src 'self'";
+
 const config = `worker_processes 1;
 
 error_log logs/error.log;
@@ -23,11 +26,33 @@ events {
 http {
     include       mime.types;
     default_type  application/octet-stream;
+    server_tokens off;
+
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      close;
+    }
 
     server {
         listen 8080;
         server_name localhost;
         root "${nginxPath}";
+        server_tokens off;
+
+        # Seguridad (OWASP)
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()" always;
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header X-DNS-Prefetch-Control "off" always;
+        add_header X-Permitted-Cross-Domain-Policies "none" always;
+        add_header Content-Security-Policy "${csp}" always;
+
+        # Path traversal
+        if ($request_uri ~* "(\\.\\.|%2e%2e|%00|\\\\)") {
+            return 400;
+        }
 
         location = /kevin_gonzalez {
             return 301 /kevin_gonzalez/;
@@ -42,7 +67,7 @@ http {
             try_files $uri $uri/ =404;
         }
 
-        location ~* /kevin_gonzalez/.*\\.(env|git|bak)$ {
+        location ~* /kevin_gonzalez/.*\\.(env|git|bak|sql|ini|config)$ {
             deny all;
             return 404;
         }
@@ -56,6 +81,7 @@ http {
         }
 
         location = /kevin_gonzalez/ {
+            add_header Cache-Control "no-store" always;
             try_files /kevin_gonzalez/index.html =404;
         }
 

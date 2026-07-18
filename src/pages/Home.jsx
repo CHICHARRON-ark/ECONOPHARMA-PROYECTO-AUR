@@ -3,7 +3,7 @@ import { BRAND } from '../constants/brand';
 import LocationMap from '../components/ui/LocationMap';
 import ContactDetails from '../components/ui/ContactDetails';
 import BusinessHours from '../components/ui/BusinessHours';
-import logo from '../assets/logo 2.png';
+import menuImage from '../assets/menu.jpg';
 
 const services = [
   {
@@ -28,8 +28,13 @@ const services = [
 export default function Home() {
   return (
     <>
-      <section className="hero hero--info">
-        <div className="container hero__content hero__content--info">
+      <section className="hero hero--welcome" aria-label="Bienvenida">
+        <div className="hero__media" aria-hidden="true">
+          <img src={menuImage} alt="" className="hero__media-img" />
+          <div className="hero__media-shade" />
+        </div>
+
+        <div className="container hero__content hero__content--welcome">
           <div className="hero__copy">
             <p className="hero__eyebrow">{BRAND.subtitle}</p>
             <h1 className="hero__title hero__title--wide">{BRAND.name}</h1>
@@ -46,9 +51,6 @@ export default function Home() {
                 Preguntas frecuentes
               </Link>
             </div>
-          </div>
-          <div className="hero__visual">
-            <img src={logo} alt="" className="hero__logo" aria-hidden="true" />
           </div>
         </div>
       </section>

@@ -1,5 +1,20 @@
-# Apache: servir assets reales y no reescribir .js / .css a index.html
-Options -MultiViews
+# Apache: SPA + cabeceras de seguridad (OWASP)
+Options -MultiViews -Indexes
+
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set X-DNS-Prefetch-Control "off"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com; worker-src 'self' blob:; manifest-src 'self'"
+  Header always set Server "Econopharma"
+  Header unset X-Powered-By
+  Header always set Cache-Control "no-store" "expr=%{REQUEST_URI} =~ m#^/(index\.html)?$#"
+</IfModule>
 
 <IfModule mod_mime.c>
   AddType application/javascript .js .mjs
@@ -10,6 +25,10 @@ Options -MultiViews
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Path traversal / null byte
+  RewriteCond %{THE_REQUEST} (\.\.|%2e%2e|%00|\\) [NC]
+  RewriteRule ^ - [F,L]
 
   # Si el archivo o carpeta existe, servirlo tal cual
   RewriteCond %{REQUEST_FILENAME} -f [OR]

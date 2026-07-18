@@ -1,0 +1,45 @@
+CREATE DATABASE IF NOT EXISTS econopharma
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE econopharma;
+
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  username VARCHAR(40) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'admin',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  slug VARCHAR(40) NOT NULL UNIQUE,
+  is_system TINYINT(1) NOT NULL DEFAULT 0,
+  is_virtual TINYINT(1) NOT NULL DEFAULT 0,
+  icon VARCHAR(32) NOT NULL DEFAULT 'custom',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  category_id VARCHAR(64) NOT NULL,
+  fraccion VARCHAR(8) NOT NULL DEFAULT '',
+  expiry_date DATE NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  image MEDIUMTEXT NULL,
+  suspended TINYINT(1) NOT NULL DEFAULT 0,
+  suspended_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  CONSTRAINT fk_products_category
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+  INDEX idx_products_category (category_id),
+  INDEX idx_products_suspended (suspended),
+  INDEX idx_products_expiry (expiry_date)
+) ENGINE=InnoDB;

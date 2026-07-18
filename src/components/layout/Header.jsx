@@ -1,10 +1,12 @@
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { BRAND } from '../../constants/brand';
+import { useAuth } from '../../hooks/useAuth';
 import logo from '../../assets/logo 2.png';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,7 +27,6 @@ export default function Header() {
       <div className="container header__inner">
         <Link to="/" className="header__logo" onClick={handleLogoClick}>
           <img src={logo} alt={BRAND.name} className="header__logo-img" />
-          <span className="header__logo-text">{BRAND.name}</span>
         </Link>
 
         <div className={`header__menu ${menuOpen ? 'header__menu--open' : ''}`}>
@@ -41,6 +42,13 @@ export default function Header() {
             </NavLink>
             <NavLink to="/faq" className={navClass} onClick={closeMenu}>
               FAQ
+            </NavLink>
+            <NavLink
+              to={user ? '/inventario/todo' : '/login'}
+              className={navClass}
+              onClick={closeMenu}
+            >
+              {user ? `Usuario · ${user.name.split(' ')[0]}` : 'Usuario'}
             </NavLink>
           </nav>
         </div>
