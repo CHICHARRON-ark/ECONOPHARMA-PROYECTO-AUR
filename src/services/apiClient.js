@@ -24,6 +24,12 @@ export function clearApiToken() {
   }
 }
 
+function apiPrefix() {
+  const base = import.meta.env.BASE_URL || '/';
+  const trimmed = base.endsWith('/') ? base.slice(0, -1) : base;
+  return `${trimmed}/api`;
+}
+
 /**
  * Cliente HTTP hacia la API Express (/api vía proxy de Vite en desarrollo).
  */
@@ -43,7 +49,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
 
   let response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${apiPrefix()}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,

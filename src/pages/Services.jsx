@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import logoLab from '../assets/LOGO lab 2.png';
 import logoConsultaMed from '../assets/cons med logo.png';
 import logoDental from '../assets/logo dental.png';
@@ -93,22 +95,60 @@ const services = [
     ],
   },
 ];
+
+function Disclose({ title, count, children }) {
+  return (
+    <details className="service-disclose">
+      <summary>
+        <span>{title}</span>
+        {count ? <span className="service-disclose__count">{count}</span> : null}
+      </summary>
+      <div className="service-disclose__body">{children}</div>
+    </details>
+  );
+}
+
 export default function Services() {
+  const [params] = useSearchParams();
+  const focusId = params.get('s');
+
+  useEffect(() => {
+    if (!focusId) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const section = document.getElementById(focusId);
+      if (!section) return;
+      section.querySelectorAll('details').forEach((el) => {
+        el.open = true;
+      });
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusId]);
+
   return (
     <div className="services-page">
+      <div className="container services-page__header-wrap">
+        <header className="services-page__header">
+          <h1>Servicios</h1>
+          <p className="services-page__intro">
+            Cada servicio se presenta primero en resumen. Abre el detalle que te interese:
+            estudios, paquetes o tratamientos.
+          </p>
+        </header>
+      </div>
+
       {services.map((service, index) => (
-        <section
-          key={service.id}
-          id={service.id}
-          className={[
-            'service-band',
-            service.bandClass || (index % 2 === 1 && 'service-band--alt'),
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          <div className="container service-band__inner">
-            {service.logo ? (
+          <section
+            key={service.id}
+            id={service.id}
+            className={[
+              'service-band',
+              service.bandClass || (index % 2 === 1 && 'service-band--alt'),
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            <div className="container service-band__inner">
               <div className="service-band__logo-layout">
                 <div className="service-band__logo-wrap">
                   <img
@@ -118,22 +158,21 @@ export default function Services() {
                   />
                 </div>
                 <div className="service-band__content">
-                  {service.eyebrow && <p className="service-band__eyebrow">{service.eyebrow}</p>}
                   <h2>{service.title}</h2>
                   <p>{service.description}</p>
-                  {service.specialties && (
-                    <div className="service-band__subsection">
-                      <h3>Áreas de estudio</h3>
+
+                  {service.specialties ? (
+                    <Disclose title="Áreas de estudio" count={service.specialties.length}>
                       <ul className="service-band__list">
                         {service.specialties.map((item) => (
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
-                    </div>
-                  )}
-                  {service.packages && (
-                    <div className="service-band__subsection">
-                      <h3>Paquetes</h3>
+                    </Disclose>
+                  ) : null}
+
+                  {service.packages ? (
+                    <Disclose title="Paquetes de laboratorio" count={service.packages.length}>
                       <div className="service-packages">
                         {service.packages.map((pkg) => (
                           <article key={pkg.name} className="service-package">
@@ -146,33 +185,23 @@ export default function Services() {
                           </article>
                         ))}
                       </div>
-                    </div>
-                  )}
-                  {service.highlights && (
-                    <ul className="service-band__list">
-                      {service.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
+                    </Disclose>
+                  ) : null}
+
+                  {service.highlights ? (
+                    <Disclose title="Servicios incluidos" count={service.highlights.length}>
+                      <ul className="service-band__list">
+                        {service.highlights.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </Disclose>
+                  ) : null}
                 </div>
               </div>
-            ) : (
-              <div className="service-band__content">
-                <h2>{service.title}</h2>
-                <p>{service.description}</p>
-                {service.highlights && (
-                  <ul className="service-band__list">
-                    {service.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-      ))}
+            </div>
+          </section>
+        ))}
     </div>
   );
 }

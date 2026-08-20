@@ -1,8 +1,10 @@
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BRAND } from '../../constants/brand';
 import { useAuth } from '../../hooks/useAuth';
 import logo from '../../assets/logo 2.png';
+
+const MENU_MQ = '(max-width: 1024px)';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -11,6 +13,35 @@ export default function Header() {
   const location = useLocation();
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(MENU_MQ);
+    const onChange = () => {
+      if (!mq.matches) setMenuOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function onKey(e) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   const handleLogoClick = () => {
     closeMenu();

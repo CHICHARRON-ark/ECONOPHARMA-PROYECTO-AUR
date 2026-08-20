@@ -47,7 +47,7 @@ function securityHeadersPlugin() {
 }
 
 export default defineConfig({
-  base: '/',
+  base: process.env.VITE_BASE || '/',
   plugins: [react(), securityHeadersPlugin()],
   server: {
     headers: {

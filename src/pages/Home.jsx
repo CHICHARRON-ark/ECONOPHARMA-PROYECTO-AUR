@@ -8,22 +8,36 @@ import menuImage from '../assets/menu.jpg';
 const services = [
   {
     title: 'Consulta médica',
-    description: 'Atención profesional para el cuidado de tu salud y la de tu familia.',
+    description: 'Atención general para ti y tu familia.',
+    to: '/servicios?s=consultorio-medico',
   },
   {
     title: 'UME Clínica dental',
-    description: 'Limpieza, resinas, extracciones, blanqueamiento, brackets y más.',
+    description: 'Prevención, estética y tratamientos dentales.',
+    to: '/servicios?s=consultorio-dental',
   },
   {
     title: 'UME Laboratorios',
-    description: 'Estudios de laboratorio con resultados confiables y oportunos.',
+    description: 'Estudios clínicos con resultados oportunos.',
+    to: '/servicios?s=laboratorio',
   },
   {
     title: 'Farmacia de genéricos',
-    description:
-      'Contamos con medicamentos de todas las presentaciones, con especialidad en genéricos de calidad y precios accesibles.',
+    description: 'Medicamentos accesibles, con especialidad en genéricos.',
+    to: '/servicios',
   },
 ];
+
+const benefits = [
+  'Atención personalizada',
+  'Genéricos y patente accesibles',
+  'Horarios amplios',
+];
+
+function scrollToContact(event) {
+  event.preventDefault();
+  document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
+}
 
 export default function Home() {
   return (
@@ -39,55 +53,55 @@ export default function Home() {
             <p className="hero__eyebrow">{BRAND.subtitle}</p>
             <h1 className="hero__title hero__title--wide">{BRAND.name}</h1>
             <p className="hero__text">
-              Somos una unidad médica y farmacia de genéricos comprometida con tu bienestar.{' '}
-              {BRAND.tagline}: atención cercana, medicamentos accesibles y servicios de salud para
-              toda la comunidad.
+              Unidad médica y farmacia de genéricos. {BRAND.tagline}.
             </p>
             <div className="hero__actions">
               <Link to="/servicios" className="btn btn--primary btn--hero-cta">
-                Servicios
+                Ver servicios
               </Link>
-              <Link to="/faq" className="btn btn--outline btn--hero-secondary">
-                Preguntas frecuentes
-              </Link>
+              <a
+                href="#contacto"
+                className="btn btn--outline btn--hero-secondary"
+                onClick={scrollToContact}
+              >
+                Contacto y horarios
+              </a>
             </div>
           </div>
         </div>
       </section>
 
       <section className="section container">
-        <h2 className="section__title">Nuestros servicios</h2>
+        <div className="section__header">
+          <h2 className="section__title">Nuestros servicios</h2>
+          <Link to="/servicios" className="section__link">
+            Ver detalle
+          </Link>
+        </div>
         <div className="info-grid">
           {services.map((service) => (
-            <article key={service.title} className="info-card">
+            <Link key={service.title} to={service.to} className="info-card info-card--link">
               <h3>{service.title}</h3>
               <p>{service.description}</p>
-            </article>
+              <span className="info-card__more">Ver más</span>
+            </Link>
           ))}
         </div>
       </section>
 
       <section className="section section--alt">
-        <div className="container info-highlight">
-          <div>
-            <h2>¿Por qué elegirnos?</h2>
-            <p>
-              En {BRAND.shortName} combinamos experiencia farmacéutica con un trato humano. Somos
-              una farmacia de genéricos: manejamos medicamentos de todo tipo, con especialidad en
-              genéricos de calidad, además de orientación en cuidado preventivo y productos de
-              salud.
-            </p>
-          </div>
-          <ul className="info-list">
-            <li>Personal capacitado y atención personalizada</li>
-            <li>Medicamentos genéricos y de patente, con enfoque en genéricos accesibles</li>
-            <li>Horarios amplios para tu comodidad</li>
+        <div className="container benefits-row">
+          <h2 className="benefits-row__title">¿Por qué elegirnos?</h2>
+          <ul className="benefits-row__list">
+            {benefits.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
         </div>
       </section>
 
-      <section className="section container home-contact-section">
-        <BusinessHours />
+      <section id="contacto" className="section container home-contact-section">
+        <BusinessHours compact />
         <div className="contact-block">
           <h2 className="section__title">Datos de contacto</h2>
           <ContactDetails />
